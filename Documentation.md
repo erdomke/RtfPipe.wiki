@@ -13,6 +13,28 @@ Below is a simple example of converting an RTF string to an HTML string.
 var html = Rtf.ToHtml(rtf);
 ```
 
+## Custom image conversion
+
+This example assumes you have access to the .Net Framework System.Drawing library.
+
+```csharp
+var html = Rtf.ToHtml(rtf, new RtfHtmlSettings() {
+  ImageUriGetter = picture => {
+    if (picture.Type is EmfBlip || picture.Type is WmMetafile)
+    {
+      using (var source = new MemoryStream(picture.Bytes))
+      using (var dest = new MemoryStream())
+      {
+        var bmp = new System.Drawing.Bitmap(source);
+        bmp.Save(dest, System.Drawing.Imaging.ImageFormat.Png);
+        return "data:image/png;base64," + Convert.ToBase64String(dest.ToArray());
+      }
+    }
+    return "data:" + picture.MimeType() + ";base64," + Convert.ToBase64String(picture.Bytes);
+  }
+});
+```
+
 # API
 
 <a name='RtfPipe_Rtf'></a>
